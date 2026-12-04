@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>销售单据</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:14px;background:#f2f2f2;color:#111;font-family:"Microsoft YaHei","PingFang SC",Arial,sans-serif}
+.toolbar{max-width:1080px;margin:0 auto 12px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+button{border:0;border-radius:6px;padding:10px 14px;background:#222;color:#fff;font-size:15px}
+button.gray{background:#666}
+.sheet{max-width:1080px;margin:auto;background:#fff;border:2px solid #888;padding:48px 28px 16px}
+h1{text-align:center;font-size:29px;margin:0 0 38px;font-weight:700}
+.doc-type{
+  text-align:center;
+  font-size:19px;
+  font-weight:700;
+  margin:-24px 0 25px
+}
+.meta{display:grid;grid-template-columns:1.1fr 1fr 1.2fr;gap:10px;align-items:center;margin-bottom:9px;font-size:19px}
+.meta-line{display:flex;align-items:center;gap:4px;white-space:nowrap;min-width:0}
+.meta-line.right{justify-content:flex-end}
+input{
+  font:inherit;
+  color:#111;
+  background:transparent;
+  border:0;
+  border-bottom:1px solid transparent;
+  border-radius:0;
+  outline:none;
+  min-width:12px;
+  padding:1px 4px;
+  font-weight:500;
+  text-shadow:0 0 0 #111
+}
+input:focus{border-bottom:1px dashed #999;background:#fafafa}
+.customer{width:145px}
+.phone{width:110px}
+.docno{width:220px}
+
+.table-wrap{width:100%;overflow-x:auto}
+table{
+  width:max-content;
+  min-width:0;
+  border-collapse:collapse;
+  table-layout:auto;
+  font-size:19px
+}
+th,td{
+  border:2px solid #333;
+  text-align:center;
+  padding:1px 5px;
+  height:0;
+  font-weight:400;
+  vertical-align:middle
+}
+th:nth-child(1),td:nth-child(1){min-width:64px}
+th:nth-child(2),td:nth-child(2){min-width:0}
+th:nth-child(3),td:nth-child(3){min-width:120px}
+th:nth-child(4),td:nth-child(4){min-width:54px}
+th:nth-child(5),td:nth-child(5){min-width:78px}
+th:nth-child(6),td:nth-child(6){min-width:90px}
+th:nth-child(7),td:nth-child(7){min-width:100px}
+th:nth-child(8),td:nth-child(8){min-width:100px}
+.name-cell,.spec-cell,.remark-cell{text-align:left;padding-left:6px}
+.cell{
+  width:54px;
+  max-width:none;
+  text-align:center
+}
+.name-input{
+  display:block;
+  width:1em;
+  min-width:1em;
+  max-width:none;
+  text-align:left;
+  padding:1px 2px;
+  white-space:nowrap
+}
+.spec-input,.remark-input{text-align:left}
+.unit-cell{white-space:nowrap}
+.unit-input{
+  display:block;
+  width:34px;
+  min-width:34px;
+  margin:0 auto;
+  padding:1px 6px;
+  text-align:center;
+  white-space:nowrap
+}
+.row-number{font-size:16px}
+.remove{font-size:11px;padding:2px 4px;background:#777;margin:0}
+.amount{font-variant-numeric:tabular-nums}
+tfoot td{font-size:19px}
+.total-chinese{letter-spacing:1px}
+.below{font-size:19px;line-height:1.6;margin-top:8px}
+.below p{margin:4px 0}
+.fixed-phone{color:#111}
+.business,.signature{font-weight:700}
+
+@media(max-width:700px){
+  body{padding:7px}
+  .sheet{padding:24px 9px 12px}
+  h1{font-size:20px;margin-bottom:22px;white-space:nowrap}
+  .doc-type{font-size:14px;margin:-10px 0 15px}
+  .meta{grid-template-columns:1fr;gap:5px;font-size:14px}
+  .meta-line.right{justify-content:flex-start}
+  .customer{width:135px}
+  .phone{width:110px}
+  .docno{width:205px}
+  table{font-size:15px}
+  th,td{padding:1px 4px}
+  .unit-input{font-size:15px}
+  .name-input{font-size:15px}
+  .row-number{font-size:14px}
+  .remove{font-size:10px;padding:2px 3px}
+  .below{font-size:14px}
+  .toolbar button{font-size:13px;padding:9px 10px}
+}
+
+@media print{
+  @page{size:A4 landscape;margin:12mm}
+
+  body{padding:0;background:white;color:#222}
+  .toolbar,.hint,.remove{display:none!important}
+
+  .sheet{
+    max-width:none;
+    width:100%;
+    margin:0;
+    padding:13mm 7mm 5mm;
+    border:1pt solid #888;
+    overflow:visible
+  }
+
+  h1{
+    font-size:22pt;
+    font-weight:500;
+    margin-bottom:27pt
+  }
+  .doc-type{
+    font-size:11pt;
+    font-weight:500;
+    margin:-17pt 0 20pt
+  }
+
+  .meta{
+    display:grid;
+    grid-template-columns:1fr 1fr 1.35fr;
+    gap:4pt;
+    align-items:center;
+    font-size:11pt;
+    font-weight:400;
+    margin-bottom:7pt
+  }
+
+  .meta-line{display:flex;align-items:center;min-width:0;gap:2pt;white-space:normal}
+  .meta-line span{flex:0 0 auto}
+  .meta-line.right{justify-content:flex-start}
+
+  .meta input{
+    width:0;
+    flex:1 1 0;
+    min-width:0;
+    font-size:10pt;
+    font-weight:400;
+    padding:0;
+    border:0!important;
+    background:transparent!important;
+    box-shadow:none!important;
+    text-shadow:none!important;
+    appearance:none;
+    -webkit-appearance:none
+  }
+
+  .table-wrap{overflow:visible}
+  table{
+    width:100%;
+    min-width:100%;
+    font-size:11pt
+  }
+  th,td{
+    height:auto;
+    padding:2pt 4pt;
+    border:0.6pt solid #555;
+    font-weight:400
+  }
+  tfoot td{font-size:11pt;height:auto}
+
+  #upper{
+    font-size:9pt;
+    letter-spacing:0;
+    line-height:1.2;
+    white-space:normal;
+    overflow-wrap:anywhere;
+    padding:4pt 2pt
+  }
+
+  .below{font-size:11pt;line-height:1.5}
+  .business,.signature{font-weight:500}
+  tr{break-inside:avoid}
+
+  input{
+    border:0!important;
+    background:transparent!important;
+    box-shadow:none!important;
+    text-shadow:none!important;
+    appearance:none;
+    -webkit-appearance:none;
+    font-weight:400
+  }
+}
+</style>
+</head>
+
+<body>
+<div class="toolbar">
+  <button type="button" onclick="addRow()">＋ 添加商品</button>
+  <button type="button" onclick="window.print()">打印 / 保存 PDF</button>
+  <button type="button" class="gray" onclick="resetExample()">恢复示例单据</button>
+</div>
+
+<main class="sheet">
+  <h1>湖南汉创胶业有限公司南宁分公司</h1>
+  <div class="doc-type">送货单</div>
+
+  <div class="meta">
+    <div class="meta-line">
+      <span>客户名称：</span>
+      <input class="customer" id="customer" value="东博-汉创" aria-label="客户名称">
+    </div>
+
+    <div class="meta-line">
+      <span>电话：</span>
+      <input class="phone" id="customerPhone" value="——" aria-label="客户电话">
+    </div>
+
+    <div class="meta-line right">
+      <span>单据编号：</span>
+      <input class="docno" id="docNo" value="XS-2026-11-16-011" aria-label="单据编号">
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>行号</th>
+          <th>商品全名</th>
+          <th>规格</th>
+          <th>单位</th>
+          <th>数量</th>
+          <th>单价</th>
+          <th>金额</th>
+          <th>备注</th>
+        </tr>
+      </thead>
+
+      <tbody id="rows"></tbody>
+
+      <tfoot>
+        <tr>
+          <td>合计</td>
+          <td colspan="5" class="total-chinese" id="upper">壹仟柒佰肆拾玖元玖角玖分</td>
+          <td id="total">1749.98</td>
+          <td></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <section class="below">
+    <p>地址：广西省南宁市西乡塘区秀灵路东五里105号橄榄宿3号楼116档</p>
+    <p>电话：<span class="fixed-phone">18260878269&nbsp;15240716868</span></p>
+    <p>温馨提示：产品数量如有错漏，请在三天内联系，逾期自负！</p>
+    <p class="business">主营:PVC电气胶带，生料带，扎带，透明胶，美纹纸，高粘泡棉，布基地毯胶带，黄腊管，地板警示胶带，不锈钢扎带</p>
+    <p class="signature">签收（未付款）：</p>
+  </section>
+</main>
+
+<p class="hint" style="text-align:center;color:#555;font-size:13px">
+  客户信息和商品信息都可以直接点击修改；商品金额、合计及中文大写金额自动计算。打印时不会显示输入框下划线和删除按钮。
+</p>
+
+<script>
+const example=[
+  {
+    name:"国标尼龙扎带",
+    spec:"4*150",
+    unit:"包",
+    qty:"666",
+    price:"2.6276",
+    remark:""
+  }
+];
+
+function esc(s){
+  return String(s??"").replace(/[&<>"']/g,c=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  }[c]));
+}
+
+function measureTextWidth(input,text){
+  const canvas=document.createElement("canvas");
+  const context=canvas.getContext("2d");
+  const style=getComputedStyle(input);
+
+  context.font=style.font;
+  return context.measureText(text).width;
+}
+
+function fitName(input){
+  const sample=input.value || "中";
+  const textWidth=measureTextWidth(input,sample);
+  input.style.width=Math.ceil(textWidth+8)+"px";
+}
+
+function fitInput(input){
+  const sample=input.value || (input.classList.contains("qty-input")?"666":"中");
+  const textWidth=measureTextWidth(input,sample);
+  input.style.width=Math.ceil(textWidth+12)+"px";
+}
+
+function fitPhone(){
+  const input=document.getElementById("customerPhone");
+  const sample=input.value || "——";
+  const textWidth=measureTextWidth(input,sample);
+  input.style.width=Math.max(110,Math.ceil(textWidth+18))+"px";
+}
+
+function fitAllDynamicInputs(){
+  document.querySelectorAll(".name-input").forEach(fitName);
+  document.querySelectorAll(
+    ".spec-input,.unit-input,.qty-input,.price-input,.remark-input"
+  ).forEach(fitInput);
+  fitPhone();
+}
+
+function addRow(p={name:"",spec:"",unit:"",qty:"",price:"",remark:""}){
+  const tr=document.createElement("tr");
+
+  tr.innerHTML=
+  `<td>
+    <span class="row-number"></span>
+    <button type="button" class="remove" onclick="removeRow(this)">删除</button>
+  </td>
+  <td class="name-cell">
+    <input class="name-input" aria-label="商品名称" value="${esc(p.name)}">
+  </td>
+  <td class="spec-cell">
+    <input class="cell spec-input" aria-label="规格" value="${esc(p.spec)}">
+  </td>
+  <td class="unit-cell">
+    <input class="unit-input" aria-label="单位" value="${esc(p.unit)}">
+  </td>
+  <td>
+    <input class="cell qty-input" aria-label="数量" inputmode="decimal" value="${esc(p.qty)}">
+  </td>
+  <td>
+    <input class="cell price-input" aria-label="单价" inputmode="decimal" value="${esc(p.price)}">
+  </td>
+  <td class="amount">0.00</td>
+  <td class="remark-cell">
+    <input class="cell remark-input" aria-label="备注" value="${esc(p.remark)}">
+  </td>`;
+
+  document.getElementById("rows").appendChild(tr);
+
+  const nameInput=tr.querySelector(".name-input");
+  fitName(nameInput);
+  nameInput.addEventListener("input",()=>{
+    fitName(nameInput);
+  });
+
+  tr.querySelectorAll(
+    ".spec-input,.unit-input,.qty-input,.price-input,.remark-input"
+  ).forEach(input=>{
+    fitInput(input);
+    input.addEventListener("input",()=>{
+      fitInput(input);
+      calc();
+    });
+  });
+
+  renumber();
+  calc();
+}
+
+function removeRow(btn){
+  btn.closest("tr").remove();
+  renumber();
+  calc();
+}
+
+function renumber(){
+  document.querySelectorAll("#rows tr").forEach((tr,i)=>{
+    tr.querySelector(".row-number").textContent=i+1;
+  });
+}
+
+function val(s){
+  let n=Number(String(s).replace(/,/g,"").trim());
+  return Number.isFinite(n)?n:0;
+}
+
+const d="零壹贰叁肆伍陆柒捌玖";
+
+function sectionCN(n){
+  let out="",pos=0,zero=true;
+  let u=["","拾","佰","仟"];
+
+  while(n>0){
+    let v=n%10;
+
+    if(v===0){
+      if(!zero){
+        zero=true;
+        out=d[0]+out;
+      }
+    }else{
+      zero=false;
+      out=d[v]+u[pos]+out;
+    }
+
+    pos++;
+    n=Math.floor(n/10);
+  }
+
+  return out;
+}
+
+function intCN(n){
+  if(n===0)return"零";
+
+  let units=["","万","亿","兆"];
+  let out="",i=0,needZero=false;
+
+  while(n>0){
+    let s=n%10000;
+
+    if(s===0){
+      if(out)needZero=true;
+    }else{
+      let part=sectionCN(s)+units[i];
+
+      if(needZero||(s<1000&&out)){
+        part="零"+part;
+      }
+
+      out=part+out;
+      needZero=false;
+    }
+
+    n=Math.floor(n/10000);
+    i++;
+  }
+
+  return out.replace(/零+/g,"零").replace(/零$/,"");
+}
+
+function moneyCN(n){
+  let cents=Math.round((n+Number.EPSILON)*100);
+
+  if(cents===0)return"零元整";
+
+  let yuan=Math.floor(cents/100);
+  let j=Math.floor(cents%100/10);
+  let f=cents%10;
+  let s=intCN(yuan)+"元";
+
+  if(j){
+    s+=d[j]+"角";
+  }else if(f){
+    s+="零";
+  }
+
+  if(f)s+=d[f]+"分";
+  if(!j&&!f)s+="整";
+
+  return s;
+}
+
+function calc(){
+  let sum=0;
+
+  document.querySelectorAll("#rows tr").forEach(tr=>{
+    let a=Math.round(
+      (
+        val(tr.querySelector(".qty-input").value)*
+        val(tr.querySelector(".price-input").value)+
+        Number.EPSILON
+      )*100
+    )/100;
+
+    sum+=a;
+    tr.querySelector(".amount").textContent=a.toFixed(2);
+  });
+
+  sum=Math.round((sum+Number.EPSILON)*100)/100;
+
+  document.getElementById("total").textContent=sum.toFixed(2);
+  document.getElementById("upper").textContent=moneyCN(sum);
+}
+
+function resetExample(){
+  document.getElementById("customer").value="东博-汉创";
+  document.getElementById("customerPhone").value="——";
+  document.getElementById("docNo").value="XS-2026-11-16-011";
+  document.getElementById("rows").innerHTML="";
+  example.forEach(addRow);
+  fitPhone();
+}
+
+const phoneInput=document.getElementById("customerPhone");
+phoneInput.addEventListener("input",fitPhone);
+
+resetExample();
+window.addEventListener("resize",fitAllDynamicInputs);
+</script>
+</body>
+</html>
